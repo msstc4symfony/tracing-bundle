@@ -341,8 +341,8 @@ priority 100000).
 - Rector `NegatedAndsToPositiveOrsRector` переписал бы `!($r >= 0 && $r <= 1)` в форму, пропускающую NAN —
   поэтому явный `is_nan()`.
 - `SampleRatio::samples()` публичный → валидирует trace id (32 lowercase hex), иначе `InvalidArgumentException`.
-- Отложено осознанно (изменение на проводе, отдельный минор): флаг `random` (`02`) у новых трасс и `ot=th:` в
-  `tracestate` (OTEP 235 adjusted count). Старый OTel `TraceIdRatioBased` (64 бита против `ratio * 2^63`) решает
+- С 2.3.0 новые трассы несут флаг `random` (`02`), а сэмплированные при ratio < 1 — `ot=th:` в `tracestate`
+  (OTEP 235). Старый OTel `TraceIdRatioBased` (64 бита против `ratio * 2^63`) решает
   иначе — в README.
 - `TracingBundle::loadExtension()`: fallback `sampling.ratio` — `null`, не `1.0`: ветка недостижима (`addDefaultsIfNotSet()`),
   `1.0` давал эквивалентный мутант, а `null` упал бы TypeError в `SampleRatio` (fail-fast), как и строка `baggage`.

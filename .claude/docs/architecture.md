@@ -9,7 +9,7 @@ Baggage; `request-id`/`request-from` удалены в 2.0.
 |---|---|---|
 | Domain (`Domain/ValueObject/`) | `TraceParent`, `TraceState`, `Baggage`, `TraceContext`, `OutgoingTrace` | — |
 | Application | `Port\TraceContextHolderInterface`, `CallerName`, `BaggageRecipients` | Domain |
-| Infrastructure | `Context\InMemoryTraceContextHolder`, `HttpClient\TraceHttpClientDecorator`, `HttpClient\AllowListTraceHttpClientDecorator`, `HttpClient\TraceHeaders`, `HttpClient\RequestUrl`, `HttpClient\RedirectFollower`, `HttpClient\ClientOptions`, `HttpClient\PreparedRequest`, `Guzzle\TraceGuzzleMiddleware`, `Guzzle\ChainedClientConfigurator` | Domain, Application |
+| Infrastructure | `Context\InMemoryTraceContextHolder`, `Context\InMemoryOutgoingSpanReservation`, `HttpClient\TraceHttpClientDecorator`, `HttpClient\AllowListTraceHttpClientDecorator`, `HttpClient\TraceHeaders`, `HttpClient\RequestUrl`, `HttpClient\RedirectFollower`, `HttpClient\ClientOptions`, `HttpClient\PreparedRequest`, `Guzzle\TraceGuzzleMiddleware`, `Guzzle\ChainedClientConfigurator` | Domain, Application |
 | Presentation | `EventListener\HttpTraceListener`, `EventListener\ConsoleTraceSubscriber` | Domain, Application |
 | Framework | `Messenger\{Incoming,Outgoing}TraceMiddleware`, `Messenger\TraceStamp`, `Messenger\WorkerTraceSubscriber`, `Monolog\TraceLogProcessor`, `Sentry\TracingIntegration` | Domain, Application |
 | DependencyInjection | `CompilerPass\HttpClientPass`, `CompilerPass\GuzzlePass`, `CompilerPass\BaggageRecipientsPass` | Application, Infrastructure |
@@ -45,6 +45,7 @@ Public API (без `@internal`): Domain целиком, порт, `CallerName`, 
 ## Жизненный цикл контекста
 
 - `kernel.reset` → `InMemoryTraceContextHolder::reset()` (тег), `HttpTraceListener::reset()` (флаг).
+- `kernel.reset` → `InMemoryOutgoingSpanReservation::reset()` (2.4). Резерв исходящего span (`OutgoingSpanReservationInterface`): один слот, `take()` отдаёт его, только если `holder->current()` — тот же объект, от которого резервировали, и очищает всегда. Его забирают оба HttpClient-декоратора и Guzzle-middleware перед любыми ветками. Резервирует tracing-bridge-profiling 1.3 для HTTP-спанов profiling 2.3 (profiling −25 / `unshift` снаружи tracing −15 / `push`). Guzzle-редирект — новый проход стека, слот уже пуст → span юнита; AllowList-декоратор шлёт резерв на всех хопах. Спек `docs/superpowers/specs/2026-10-27-client-span-traceparent-design.md`.
 - HTTP (`kernel.request` 2048, главный запрос): флаг `$unitOpenedByReset` — `reset()` держателя только если
   с предыдущего главного запроса не было `kernel.reset`; затем `current()->continuing(...)` при ровно одном
   валидном `traceparent`, иначе `current()->withBaggage(...)` (tracestate отброшен, baggage сохранён). Runtime id
@@ -137,7 +138,9 @@ Public API (без `@internal`): Domain целиком, порт, `CallerName`, 
 («A dynamic value is not compatible»). Элементы с `%env()%` pass пропускает явно (`resolveEnvPlaceholders($v, null, $usedEnvs)`; формат `true` подставил
 бы реальные значения и упал на отсутствующей переменной) — их проверяет `BaggageRecipients` при создании сервиса.
 Не-строка (параметр-число) → `InvalidConfigurationException`. `performNoDeepMerging()` — список из позднего файла
-заменяет ранний; `fixXmlConfig('allowed_host')`. Явный `~` не поддержан (prototyped array не принимает null).
+заменяет ранний; `fixXmlConfig('allowed_host')`. Явный `~` (с 2.3.1, и у `application_name`/`component_name`/`sampling.ratio`) —
+`beforeNormalization()->ifNull()->thenUnset()`: `UnsetKeyException` убирает ключ, применяется default; в позднем файле
+ключ просто отсутствует, поэтому `merge` оставляет раннее значение (prototyped array/FloatNode/`cannotBeEmpty` сами null не принимают).
 Запись: имя (`[a-z0-9_-]` метки через точку — `_` ради имён сервисов docker), IPv4, `[IPv6]` (через
 `filter_var`), `*.домен` (не совпадает с самим доменом; запрещено над IPv6 и над числовой последней меткой —
 `*.0.1` совпадал бы с IPv4); без порта, регистр не важен.
