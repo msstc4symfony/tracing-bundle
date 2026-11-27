@@ -2,6 +2,9 @@ name: Code Quality Checks
 
 on:
   workflow_dispatch:
+  # Weekly, so a new advisory or a broken dependency shows up without a push.
+  schedule:
+    - cron: '20 4 * * 1'
   pull_request:
     paths-ignore:
       - '**/*.md'
@@ -19,7 +22,7 @@ concurrency:
 
 jobs:
   standard:
-    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.0.0
+    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.2.0
     with:
       extensions: 'mbstring, xml, ctype, iconv, intl, json'
       infection-min-msi: 90
