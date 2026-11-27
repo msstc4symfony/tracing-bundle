@@ -348,3 +348,8 @@ priority 100000).
   `1.0` давал эквивалентный мутант, а `null` упал бы TypeError в `SampleRatio` (fail-fast), как и строка `baggage`.
 - `round()` PHP 8.4 сдвигает на +1 чётные целые float в [2^52, 2^53) (ratio в [1/16, 1/8)) — порог округляется вручную,
   тест на p = 0.1 это фиксирует.
+
+## PHP 8.6 (2026-11-27 UTC)
+
+- PHP 8.6 deprecates `spl_object_hash()` (use `spl_object_id()`) and class constants named `NAMESPACE` (any case); the
+  matrix of bundle-standard 4.3.0 runs 8.6, where a deprecation fails PHPUnit.

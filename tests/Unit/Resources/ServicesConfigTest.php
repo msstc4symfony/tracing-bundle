@@ -12,7 +12,7 @@ final class ServicesConfigTest extends TestCase
 {
     private const ROOT = __DIR__ . '/../../..';
 
-    private const NAMESPACE = 'Msstc4Symfony\\TracingBundle\\';
+    private const SOURCE_NAMESPACE = 'Msstc4Symfony\\TracingBundle\\';
 
     /**
      * Class names in the example configs must survive moves: a stale one fails only in the user's app.
@@ -29,7 +29,7 @@ final class ServicesConfigTest extends TestCase
 
         self::assertNotEmpty($names);
         foreach ($names as $name) {
-            $file = self::ROOT . '/src/' . str_replace('\\', '/', substr($name, strlen(self::NAMESPACE))) . '.php';
+            $file = self::ROOT . '/src/' . str_replace('\\', '/', substr($name, strlen(self::SOURCE_NAMESPACE))) . '.php';
             self::assertFileExists($file, $name);
         }
     }
