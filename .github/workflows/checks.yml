@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   standard:
-    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.4.0
+    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.0
     with:
       extensions: 'mbstring, xml, ctype, iconv, intl, json'
       infection-min-msi: 90

@@ -1,0 +1,56 @@
+version: 2
+updates:
+  # Dependabot reads composer.json only, and without a tracked composer.lock it
+  # opens a PR when a release falls outside a constraint (a new major). The same
+  # constraint in composer-ci.json is bumped in that PR by hand.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - php
+    commit-message:
+      prefix: composer
+      include: scope
+    groups:
+      # A release of one family package usually needs the same bump in its bridges.
+      family:
+        patterns:
+          - "msstc4symfony/*"
+          - "msstc4php/*"
+      symfony:
+        patterns:
+          - "symfony/*"
+      phpstan:
+        patterns:
+          - "phpstan/*"
+      dev-tools:
+        patterns:
+          - "friendsofphp/php-cs-fixer"
+          - "rector/rector"
+          - "infection/infection"
+          - "deptrac/deptrac"
+          - "roave/backward-compatibility-check"
+
+  # GitHub Actions in .github/workflows/*, including the bundle-standard reusable
+  # workflow tag: a new standard release that changes templates fails verify-standard
+  # on that PR, which is the signal to resync the template files.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: ci
+      include: scope
