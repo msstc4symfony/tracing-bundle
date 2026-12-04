@@ -33,10 +33,7 @@ Symfony 8.x needs PHP 8.4; on PHP 8.2 and 8.3 Composer installs Symfony 7.4.
 
 ## Installation
 
-The package is not on Packagist yet, so register its GitHub repository first:
-
 ```sh
-composer config repositories.msstc4symfony-tracing vcs https://github.com/msstc4symfony/tracing-bundle
 composer require msstc4symfony/tracing-bundle
 ```
 
