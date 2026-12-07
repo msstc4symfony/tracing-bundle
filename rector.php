@@ -8,6 +8,7 @@ use Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector;
 use Rector\Composer\InstalledPackageResolver;
 use Rector\Config\RectorConfig;
 use Rector\ValueObject\PhpVersion;
+use Rector\Symfony\CodeQuality\Rector\Class_\EventSubscriberToAttributeRector;
 use Rector\Symfony\Configs\Rector\Closure\FromServicePublicToDefaultsPublicRector;
 use Rector\Symfony\Configs\Rector\Closure\ServiceSettersToSettersAutodiscoveryRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
@@ -103,6 +104,9 @@ return static function (RectorConfig $rectorConfig) use ($writeLowestPackagesMan
                 NewlineAfterStatementRector::class,
                 CatchExceptionNameMatchingTypeRector::class,
                 CoversAnnotationWithValueToAttributeRector::class,
+                // #[AsEventListener] relies on the host's autoconfiguration; bundles register their subscribers
+                // explicitly. Added in Rector 2.9.3.
+                ...(\class_exists(EventSubscriberToAttributeRector::class) ? [EventSubscriberToAttributeRector::class] : []),
             ],
         );
 
