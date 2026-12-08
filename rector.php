@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
-use Rector\CodingStyle\Rector\PostInc\PostIncDecToPreIncDecRector;
-use Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector;
 use Rector\Composer\InstalledPackageResolver;
 use Rector\Config\RectorConfig;
 use Rector\ValueObject\PhpVersion;
@@ -82,8 +80,6 @@ return static function (RectorConfig $rectorConfig) use ($writeLowestPackagesMan
             typeDeclarations: true,
             privatization: true,
             naming: false,
-            instanceOf: true,
-            earlyReturn: true,
             carbon: false,
             rectorPreset: true,
             phpunitCodeQuality: false,
@@ -99,14 +95,11 @@ return static function (RectorConfig $rectorConfig) use ($writeLowestPackagesMan
                 FromServicePublicToDefaultsPublicRector::class,
                 ServiceSettersToSettersAutodiscoveryRector::class,
                 ClassPropertyAssignToConstructorPromotionRector::class,
-                // Removed in Rector 2.9; skipped only where it still exists.
-                ...(\class_exists(PostIncDecToPreIncDecRector::class) ? [PostIncDecToPreIncDecRector::class] : []),
-                NewlineAfterStatementRector::class,
                 CatchExceptionNameMatchingTypeRector::class,
                 CoversAnnotationWithValueToAttributeRector::class,
                 // #[AsEventListener] relies on the host's autoconfiguration; bundles register their subscribers
-                // explicitly. Added in Rector 2.9.3.
-                ...(\class_exists(EventSubscriberToAttributeRector::class) ? [EventSubscriberToAttributeRector::class] : []),
+                // explicitly.
+                EventSubscriberToAttributeRector::class,
             ],
         );
 
